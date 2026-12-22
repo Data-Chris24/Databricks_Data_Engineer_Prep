@@ -18,6 +18,8 @@ export function completedIn(t: TrainingState): Set<string> {
 export interface FlowSection {
   id: string;
   number: number;
+  /** Place in a guide section made of several units (shared/guides.ts sectionCode). */
+  part?: number | null;
   title: string;
 }
 

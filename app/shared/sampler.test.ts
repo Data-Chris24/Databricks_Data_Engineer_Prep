@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { exams, questions } from './content';
 import type { Exam, Question } from './types';
 import { apportion, BankTooSmallError, mulberry32, sampleTest } from './sampler';
+import { examAsOf } from './guides';
 
 const associate = exams.find((e) => e.id === 'associate') as Exam;
 const professional = exams.find((e) => e.id === 'professional') as Exam;
@@ -35,6 +36,39 @@ describe('sampleTest', () => {
   it('draws a full Professional test now that the bank clears the gate', () => {
     const ids = sampleTest({ exam: professional, bank: questions, seen: new Map(), rng: mulberry32(1) });
     expect(ids).toHaveLength(professional.items);
+  });
+
+  it('draws each guide version from its own questions, at its own length', () => {
+    const july = examAsOf(professional, '2026-07-03');
+    expect(july.items).toBe(59);
+    expect(professional.items).toBe(60);
+    const byId = new Map(questions.map((q) => [q.id, q]));
+    for (const exam of [july, professional]) {
+      for (let seed = 0; seed < 5; seed += 1) {
+        const ids = sampleTest({ exam, bank: questions, seen: new Map(), rng: mulberry32(seed) });
+        expect(ids).toHaveLength(exam.items);
+        expect(ids.every((id) => byId.get(id)?.guides.includes(exam.guide))).toBe(true);
+      }
+    }
+  });
+
+  it('never puts a question on a dropped objective in a newer guide test', () => {
+    // PRO-S2-O2 (append-only) is in the July 2026 guide only.
+    const dropped = questions.filter((q) => q.objectives.every((o) => o === 'PRO-S2-O2'));
+    expect(dropped.length).toBeGreaterThan(0);
+    for (const q of dropped) expect(q.guides).toEqual(['2026-07-03']);
+    const ids = new Set(sampleTest({ exam: professional, bank: questions, seen: new Map(), rng: mulberry32(2) }));
+    expect(dropped.some((q) => ids.has(q.id))).toBe(false);
+  });
+
+  it('weights a merged guide section across its parts', () => {
+    const parts = professional.sections.filter((s) => s.number === 2);
+    expect(parts.map((s) => [s.id, s.part])).toEqual([
+      ['PRO-S2', 1],
+      ['PRO-S4', 2],
+    ]);
+    expect(parts.reduce((n, s) => n + s.weight, 0)).toBeCloseTo(12);
+    expect(professional.sections.reduce((n, s) => n + s.weight, 0)).toBeCloseTo(100);
   });
 
   it('refuses a bank with fewer families than the exam has items', () => {

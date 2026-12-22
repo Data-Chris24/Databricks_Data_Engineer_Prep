@@ -10,6 +10,7 @@ import { allLessonPaths, assignmentById, assignmentIdsFor, examById, questionByI
 import { applyCompletion } from '../../../shared/completion';
 import { grade } from '../../../shared/grading';
 import { sampleTest, BankTooSmallError as SamplerBankTooSmall } from '../../../shared/sampler';
+import { examAsOf, isGuideOf, isLatestGuide } from '../../../shared/guides';
 import { assignmentGate } from '../../../shared/gate';
 import { schedule, type ReviewState } from '../../../shared/sm2';
 import { meta, notebooks } from '../../../shared/content';
@@ -172,6 +173,8 @@ export class AttemptActiveError extends ApiError {
 export interface StudyStore {
   me(): Promise<Me>;
   setLastArea(area: Area): Promise<void>;
+  /** Pin an exam to a guide version, or (null) follow the latest. */
+  setGuide(exam: ExamId, guide: string | null): Promise<void>;
   config(): Promise<AppConfig>;
   training(exam: ExamId): Promise<TrainingState>;
   touchSection(exam: ExamId, sectionId: string, patch: ProgressPatch): Promise<ProgressRow>;
@@ -212,6 +215,8 @@ export interface StudyStore {
 export interface StartOptions {
   timeLimitSecondsOverride?: number;
   level?: TestLevel;
+  /** Guide version to draw the test against; the latest when absent. */
+  guide?: string;
 }
 
 // ------------------------------------------------------------------ api
@@ -279,6 +284,9 @@ export class ApiStore implements StudyStore {
   }
   setLastArea(area: Area) {
     return request<void>('PUT', '/api/me/last-area', { area });
+  }
+  setGuide(exam: ExamId, guide: string | null) {
+    return request<void>('PUT', `/api/me/guide/${exam}`, { guide });
   }
   config() {
     return request<AppConfig>('GET', '/api/config');
@@ -360,6 +368,7 @@ interface MemoryAttempt extends AttemptSummary {
 
 export interface MemoryOptions {
   lastArea?: Area | null;
+  guides?: Me['guides'];
   now?: () => number;
   config?: Partial<AppConfig>;
 }
@@ -369,6 +378,7 @@ export interface MemoryOptions {
 /* eslint-disable @typescript-eslint/require-await */
 export class MemoryStore implements StudyStore {
   private lastArea: Area | null;
+  private guides: Me['guides'];
   private readonly now: () => number;
   private readonly cfg: AppConfig;
   private progress = new Map<string, ProgressRow & { exam: ExamId }>();
@@ -381,6 +391,7 @@ export class MemoryStore implements StudyStore {
 
   constructor(opts: MemoryOptions = {}) {
     this.lastArea = opts.lastArea ?? null;
+    this.guides = { ...opts.guides };
     this.now = opts.now ?? Date.now;
     this.cfg = {
       workspaceHost: null,
@@ -391,10 +402,17 @@ export class MemoryStore implements StudyStore {
   }
 
   async me(): Promise<Me> {
-    return { userId: 'local@example.com', displayName: 'Local', lastArea: this.lastArea };
+    return { userId: 'local@example.com', displayName: 'Local', lastArea: this.lastArea, guides: { ...this.guides } };
   }
   async setLastArea(area: Area) {
     this.lastArea = area;
+  }
+  async setGuide(exam: ExamId, guide: string | null) {
+    const ex = examById(exam);
+    if (!ex) throw new ApiError(404, { error: 'unknown_exam' });
+    if (guide !== null && !isGuideOf(ex, guide)) throw new ApiError(400, { error: 'unknown_guide', guide });
+    if (guide === null || isLatestGuide(ex, guide)) delete this.guides[exam];
+    else this.guides[exam] = guide;
   }
   async config() {
     return this.cfg;
@@ -525,8 +543,10 @@ export class MemoryStore implements StudyStore {
     return { history, activeId: active?.attemptId ?? null };
   }
   async startAttempt(exam: ExamId, opts?: StartOptions): Promise<AttemptStart> {
-    const ex = examById(exam);
-    if (!ex) throw new ApiError(404, { error: 'unknown_exam' });
+    const latest = examById(exam);
+    if (!latest) throw new ApiError(404, { error: 'unknown_exam' });
+    if (opts?.guide && !isGuideOf(latest, opts.guide)) throw new ApiError(400, { error: 'unknown_guide', guide: opts.guide });
+    const ex = examAsOf(latest, opts?.guide);
     const active = [...this.attemptsById.values()].find((a) => a.exam === exam && !a.submittedAt);
     if (active) throw new AttemptActiveError(active.attemptId);
     const seen = new Map<string, number>();
@@ -554,6 +574,7 @@ export class MemoryStore implements StudyStore {
       scoreTotal: questionIds.length,
       contentVersion: meta.content_version,
       level: opts?.level ?? 'standard',
+      guide: ex.guide,
       questionIds,
       answers: {},
     };

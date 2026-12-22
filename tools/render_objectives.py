@@ -61,16 +61,25 @@ def render(exam: Exam) -> str:
     add("")
     add("| # | Section | Weighting | Objectives |")
     add("| --- | --- | --- | --- |")
-    for s in exam.sections:
-        add(f"| {s.number} | {s.title} | {s.weighting_pct}% | {len(s.objectives)} |")
+    for g in exam.guide.sections:
+        units = [s for s in exam.sections if s.number == g.number]
+        count = sum(len(s.objectives) for s in units)
+        add(f"| {g.number} | {g.title} | {g.weighting_pct}% | {count} |")
     add(f"| | **Total** | **{exam.total_weighting}%** | **{len(exam.objectives)}** |")
     add("")
 
     add("## Objectives")
     add("")
     for s in exam.sections:
-        add(f"### Section {s.number}: {s.title} ({s.weighting_pct}%)")
-        add("")
+        if s.part is None:
+            add(f"### Section {s.number}: {s.title} ({s.weighting_pct}%)")
+            add("")
+        else:
+            if s.part == 1:
+                add(f"### Section {s.number}: {s.guide_title} ({s.guide_weighting_pct}%)")
+                add("")
+            add(f"#### {s.id}: {s.title}")
+            add("")
         if s.groups:
             add("Guide groups these objectives under:")
             for g in s.groups:
@@ -85,11 +94,46 @@ def render(exam: Exam) -> str:
                 flags.append("optional classic-compute lab")
             if o.verify_in_workspace:
                 flags.append("feasibility unverified")
+            if o.content_pending:
+                flags.append("lesson and questions in progress")
             if flags:
                 add(f"  - _{' · '.join(flags)}_")
             if o.note:
                 add(f"  - {o.note}")
         add("")
+
+    if len(exam.versions) > 1:
+        add("## Changes from earlier guides")
+        add("")
+        add(
+            "Earlier guides stay in the map: the study app can show any of them. "
+            "Per guide, what it changed from the one before:"
+        )
+        add("")
+        for prev, cur in zip(exam.versions, exam.versions[1:]):
+            add(f"### {prev.version} → {cur.version}")
+            add("")
+            added, reworded, dropped = [], [], []
+            for u in exam.units.values():
+                for o in u.objectives:
+                    before, after = o.row_in(prev.version), o.row_in(cur.version)
+                    if after and not before:
+                        added.append(o)
+                    elif before and not after:
+                        dropped.append(o)
+                    elif before and after and before is not after:
+                        reworded.append(o)
+            for label, items in (("Added", added), ("Reworded", reworded), ("Dropped", dropped)):
+                if not items:
+                    continue
+                add(f"**{label}** ({len(items)})")
+                add("")
+                for o in items:
+                    line = f"- `{o.id}`"
+                    if label == "Dropped" and o.retired_note:
+                        line += f" — {o.retired_note}"
+                    add(line)
+                add("")
 
     training = exam.recommended_training or {}
     if training:

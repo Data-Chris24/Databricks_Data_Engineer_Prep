@@ -195,4 +195,22 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 8,
+    name: 'guide_versions',
+    sql: `
+      -- The exam guide version each learner studies, per exam ({"professional":
+      -- "2026-07-03"}). An exam missing from the map follows the latest guide.
+      ALTER TABLE study.users
+        ADD COLUMN IF NOT EXISTS guides JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+      -- The guide version a test was drawn against. Every attempt before this
+      -- migration used the only guide each exam had then.
+      ALTER TABLE study.test_attempts ADD COLUMN IF NOT EXISTS guide_version TEXT;
+      UPDATE study.test_attempts
+         SET guide_version = CASE exam WHEN 'professional' THEN '2026-07-03' ELSE '2026-05-04' END
+       WHERE guide_version IS NULL;
+      ALTER TABLE study.test_attempts ALTER COLUMN guide_version SET NOT NULL;
+    `,
+  },
 ];

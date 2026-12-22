@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { familiesFor, questionsFor } from '../../../../shared/content';
+import { guideLabel } from '../../../../shared/guides';
 import { isDue } from '../../../../shared/sm2';
 import type { AttemptSummary, ReviewRow } from '../../../../shared/types';
 import { Icon } from '../../components/Icon';
@@ -45,14 +46,17 @@ export function TestingHome() {
     };
   }, [store, examId]);
 
-  const pool = questionsFor(examId);
+  const pool = questionsFor(examId, undefined, exam.guide);
   const seen = pool.filter((q) => reviews?.[q.id]).length;
   const due = pool.filter((q) => isDue(reviews?.[q.id] ? toState(reviews[q.id]) : undefined)).length;
-  const families = familiesFor(examId);
+  const families = familiesFor(examId, exam.guide);
   const canTest = families >= exam.items;
+  // Best score on the guide being studied: another guide's test was a different exam.
   const best: number | null = history
-    ? history.filter((h) => h.scoreCorrect !== null).reduce<number | null>((m, h) => Math.max(m ?? 0, h.scoreCorrect ?? 0), null)
+    ? history.filter((h) => h.scoreCorrect !== null && h.guide === exam.guide).reduce<number | null>((m, h) => Math.max(m ?? 0, h.scoreCorrect ?? 0), null)
     : null;
+
+  const multiGuide = new Set(history?.map((h) => h.guide)).size > 1 || exam.versions.length > 1;
 
   return (
     <div className="page">
@@ -124,6 +128,7 @@ export function TestingHome() {
             <thead>
               <tr>
                 <th>Date</th>
+                {multiGuide ? <th>Guide</th> : null}
                 <th>Level</th>
                 <th>Score</th>
                 <th>Time used</th>
@@ -137,6 +142,7 @@ export function TestingHome() {
                 return (
                   <tr key={h.attemptId}>
                     <td>{new Date(h.startedAt).toLocaleString()}</td>
+                    {multiGuide ? <td>{guideLabel(h.guide)}</td> : null}
                     <td>{LEVEL_NAMES[h.level]}</td>
                     <td>
                       {h.scoreCorrect === null ? 'in progress' : `${h.scoreCorrect}/${h.scoreTotal} · ${Math.round((h.scoreCorrect / h.scoreTotal) * 100)}%`}

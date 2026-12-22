@@ -70,10 +70,23 @@ def test_every_question_has_exam_section_and_family(bundle):
 def test_families_never_exceed_questions_and_meta_agrees(bundle):
     qs = bundle["questions.json"]
     meta = bundle["meta.json"]
-    for exam in ("associate", "professional"):
-        fams = {q["family"] for q in qs if q["exam"] == exam}
-        assert meta["families_per_exam"][exam] == len(fams)
-        assert len(fams) <= sum(1 for q in qs if q["exam"] == exam)
+    for exam in bundle["exams.json"]:
+        eid = exam["id"]
+        for v in exam["versions"]:
+            in_guide = [q for q in qs if q["exam"] == eid and v["guide"] in q["guides"]]
+            fams = {q["family"] for q in in_guide}
+            assert meta["families_per_guide"][eid][v["guide"]] == len(fams)
+            assert len(fams) <= len(in_guide)
+        # The headline count is the latest guide's: the gate a new learner meets.
+        assert meta["families_per_exam"][eid] == meta["families_per_guide"][eid][exam["guide"]]
+
+
+def test_every_guide_version_clears_the_timed_test_gate(bundle):
+    """A learner pinned to an earlier guide can still sit a full timed test."""
+    for exam in bundle["exams.json"]:
+        for v in exam["versions"]:
+            have = bundle["meta.json"]["families_per_guide"][exam["id"]][v["guide"]]
+            assert have >= v["items"], f"{exam['id']} {v['guide']}: {have} families < {v['items']} items"
 
 
 def test_variant_family_resolves_to_the_root():
@@ -289,7 +302,8 @@ def test_every_objective_is_named_in_its_section_note():
         for s in exam.sections:
             path = bac.LESSONS_DIR / exam.id / f"{s.id}.md"
             headings = "\n".join(l for l in path.read_text().splitlines() if l.startswith("#"))
-            missing = [o.id for o in s.objectives if o.id not in headings]
+            # content_pending: new in a guide, its lesson is still being written.
+            missing = [o.id for o in s.objectives if o.id not in headings and not o.content_pending]
             assert not missing, f"{s.id}: no heading names {missing}"
 
 
@@ -304,7 +318,9 @@ def test_both_exams_clear_the_timed_test_gate(bundle):
 
 def test_every_objective_has_a_question(bundle):
     covered = {o for q in bundle["questions.json"] for o in q["objectives"]}
-    missing = [o.id for o in objective_index().values() if o.id not in covered]
+    missing = [
+        o.id for o in objective_index().values() if o.id not in covered and not o.content_pending
+    ]
     assert not missing, f"objectives without a question: {missing}"
 
 

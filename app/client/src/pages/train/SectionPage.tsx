@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 
 import { lessonPaths, notebooks, notes, questionsFor, sectionById } from '../../../../shared/content';
 import { completedIn, lessonDestination } from '../../../../shared/lessonFlow';
+import { markdownForGuide, sectionCode, weightLabel } from '../../../../shared/guides';
 import type { AppConfig, GradingRun, ProgressRow } from '../../../../shared/types';
 import { AssignmentBand } from '../../components/AssignmentBand';
 import { UnitResources } from '../../components/UnitResources';
@@ -20,7 +21,8 @@ export function SectionPage() {
   const navigate = useNavigate();
   const { examId, exam } = useExam();
   const { sectionId = '' } = useParams();
-  const section = sectionById(sectionId);
+  // As the selected guide presents it; a unit that guide lacks falls back to the latest.
+  const section = exam.sections.find((s) => s.id === sectionId) ?? sectionById(sectionId);
   const note = notes[sectionId];
   const nbs = notebooks[sectionId];
 
@@ -41,18 +43,18 @@ export function SectionPage() {
 
   const toc = useMemo(() => {
     if (!note) return [];
-    const main = note.toc.map((e) => ({ ...e, sub: false }));
+    const main = (note.tocByGuide?.[exam.guide] ?? note.toc).map((e) => ({ ...e, sub: false }));
     const subs = note.subpages.flatMap((p) => [
       { level: 2 as const, text: p.title, anchor: `${p.slug}--title`, objective_ids: p.objective_ids, sub: true },
-      ...p.toc.filter((e) => e.level === 2).map((e) => ({ ...e, level: 3 as const, sub: true })),
+      ...(p.tocByGuide?.[exam.guide] ?? p.toc).filter((e) => e.level === 2).map((e) => ({ ...e, level: 3 as const, sub: true })),
     ]);
     return [...main, ...subs];
-  }, [note]);
+  }, [note, exam.guide]);
 
   const nextStep = useMemo(
     () =>
       lessonDestination(
-        exam.sections.map((s) => ({ id: s.id, number: s.number, title: s.title })),
+        exam.sections.map((s) => ({ id: s.id, number: s.number, part: s.part, title: s.title })),
         sectionId,
         completedSections,
       ),
@@ -238,7 +240,7 @@ export function SectionPage() {
           </Link>{' '}
           / {exam.short} /{' '}
           <span style={{ color: 'var(--ink)', fontWeight: 500 }}>
-            S{section.number} · {section.title}
+            {sectionCode(section)} · {section.title}
           </span>
         </div>
         <div className="read-progress">
@@ -276,14 +278,14 @@ export function SectionPage() {
 
         <article>
           <div className="kicker">
-            Section {section.number} · {section.weight}% of the exam
+            Section {section.number}{section.part ? ` · ${section.guideTitle}` : ''} · {weightLabel(section)}
           </div>
           <h1 className="display">{section.title}</h1>
 
           {note ? (
             <div ref={contentRef}>
               <div className="note">
-                <Markdown source={note.markdown} />
+                <Markdown source={markdownForGuide(note.markdown, exam.guide)} />
               </div>
               {note.subpages.map((p) => (
                 <div key={p.slug} className="note subpage">
@@ -291,7 +293,10 @@ export function SectionPage() {
                   <h1 className="sub-title" id={`${p.slug}--title`}>
                     {p.title}
                   </h1>
-                  <Markdown source={p.markdown.replace(/^# .*\n/, '')} anchorPrefix={`${p.slug}--`} />
+                  <Markdown
+                    source={markdownForGuide(p.markdown, exam.guide).replace(/^# .*\n/, '')}
+                    anchorPrefix={`${p.slug}--`}
+                  />
                 </div>
               ))}
             </div>
@@ -382,7 +387,7 @@ export function SectionPage() {
             <div className="end-actions">
               {progress?.completed && nextStep.kind === 'section' && nextStep.why === 'next' ? (
                 <Link className="btn primary" to={`/train/${examId}/${nextStep.section.id}`}>
-                  Next · S{nextStep.section.number} {nextStep.section.title}
+                  Next · {sectionCode({ number: nextStep.section.number, part: nextStep.section.part ?? null })} {nextStep.section.title}
                   <Icon name="arrow-right" size={18} stroke={2} />
                 </Link>
               ) : null}

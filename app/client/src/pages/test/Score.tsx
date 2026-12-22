@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { examById, notes, questionById } from '../../../../shared/content';
+import { examAsOf, guideLabel, sectionCode, weightLabel } from '../../../../shared/guides';
 import { suggestReview, type ReviewSuggestion } from '../../../../shared/reviewSuggestions';
 import type { Attempt, ExamId, ScoreResult } from '../../../../shared/types';
 import { Icon } from '../../components/Icon';
@@ -39,11 +40,13 @@ export function Score() {
 
   const bySection = useMemo(() => {
     if (!score || !attempt) return [];
-    const exam = examById(attempt.exam);
-    if (!exam) return [];
+    const latest = examById(attempt.exam);
+    if (!latest) return [];
+    // Score against the sections of the guide the test was drawn from.
+    const exam = examAsOf(latest, attempt.guide);
     return exam.sections.map((s) => {
       const rows = score.perQuestion.filter((p) => questionById(p.id)?.section === s.id);
-      return { id: s.id, number: s.number, title: s.title, correct: rows.filter((r) => r.isCorrect).length, total: rows.length };
+      return { id: s.id, number: s.number, part: s.part, title: s.title, correct: rows.filter((r) => r.isCorrect).length, total: rows.length };
     });
   }, [score, attempt]);
 
@@ -53,14 +56,16 @@ export function Score() {
   const pct = Math.round((score.scoreCorrect / score.scoreTotal) * 100);
   const used = Math.round((Date.parse(score.submittedAt) - Date.parse(attempt.startedAt)) / 1000);
   const unanswered = score.perQuestion.filter((p) => p.given === null).length;
-  const exam = examById(attempt.exam);
+  const latest = examById(attempt.exam);
+  const exam = latest ? examAsOf(latest, attempt.guide) : undefined;
   const suggestions = exam ? suggestReview(exam, score.perQuestion, questionById, notes) : [];
 
   return (
     <div className="page page-narrow">
       <div className="score-hero">
         <div className="kicker">
-          Timed test · {exam?.short} · {LEVEL_NAMES[attempt.level]} · {new Date(attempt.startedAt).toLocaleString()}
+          Timed test · {exam?.short} · {guideLabel(attempt.guide)} guide · {LEVEL_NAMES[attempt.level]} ·{' '}
+          {new Date(attempt.startedAt).toLocaleString()}
         </div>
         <div className="score-big">
           {pct}
@@ -82,7 +87,7 @@ export function Score() {
               {s.correct}/{s.total}
             </b>
             <span>
-              S{s.number} · {s.title}
+              {sectionCode(s)} · {s.title}
             </span>
           </div>
         ))}
@@ -121,10 +126,10 @@ function WhatToReview({ exam, suggestions }: { exam: ExamId; suggestions: Review
         <div key={s.sectionId} className="review-next-item">
           <div className="row-between">
             <strong>
-              S{s.number} · {s.title}
+              {sectionCode(s)} · {s.title}
             </strong>
             <span className="muted">
-              {s.correct}/{s.total} right · {s.weight}% of the exam · costs about {s.pointsLost.toFixed(1)}%
+              {s.correct}/{s.total} right · {weightLabel(s)} · costs about {s.pointsLost.toFixed(1)}%
             </span>
           </div>
           {s.total <= 3 ? (

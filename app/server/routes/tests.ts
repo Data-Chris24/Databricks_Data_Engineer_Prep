@@ -2,6 +2,7 @@ import type { Application } from 'express';
 import { z } from 'zod';
 
 import { examById, meta, questionById, questions } from '../../shared/content';
+import { examAsOf, isGuideOf } from '../../shared/guides';
 import type {
   Attempt,
   AttemptStart,
@@ -21,6 +22,8 @@ const GRACE_MS = 5_000;
 const Start = z.object({
   timeLimitSecondsOverride: z.number().int().min(60).optional(),
   level: z.enum(TEST_LEVELS as [TestLevel, ...TestLevel[]]).optional(),
+  /** Guide version to draw the test against; the latest when absent. */
+  guide: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 const Answer = z.object({
   questionId: z.string().min(1),
@@ -29,7 +32,7 @@ const Answer = z.object({
 const Submit = z.object({ auto: z.boolean().optional() });
 
 const SUMMARY_COLS = `attempt_id, exam, started_at, deadline_at, submitted_at, auto_submitted,
-  time_limit_seconds, score_correct, score_total, content_version, level`;
+  time_limit_seconds, score_correct, score_total, content_version, level, guide_version`;
 
 export function toSummary(r: Record<string, unknown>): AttemptSummary {
   return {
@@ -44,6 +47,7 @@ export function toSummary(r: Record<string, unknown>): AttemptSummary {
     scoreTotal: num(r.score_total),
     contentVersion: String(r.content_version),
     level: (r.level as TestLevel | undefined) ?? 'standard',
+    guide: typeof r.guide_version === 'string' ? r.guide_version : '',
   };
 }
 
@@ -63,8 +67,8 @@ function toAttempt(r: Record<string, unknown>, now: Date): Attempt {
  * for parameter $3") and no timed test could start (seen live 2026-10-15).
  */
 export const INSERT_ATTEMPT = `INSERT INTO study.test_attempts
-           (user_id, exam, time_limit_seconds, deadline_at, question_ids, score_total, content_version, level)
-         VALUES ($1, $2, $3::int, now() + make_interval(secs => $3::int), $4::jsonb, $5, $6, $7)
+           (user_id, exam, time_limit_seconds, deadline_at, question_ids, score_total, content_version, level, guide_version)
+         VALUES ($1, $2, $3::int, now() + make_interval(secs => $3::int), $4::jsonb, $5, $6, $7, $8)
          RETURNING attempt_id, started_at, deadline_at`;
 
 export function registerTestRoutes(app: Application, db: Db) {
@@ -128,6 +132,11 @@ export function registerTestRoutes(app: Application, db: Db) {
       }
       const body = parseBody(Start, req, res);
       if (!body) return;
+      if (body.guide && !isGuideOf(exam, body.guide)) {
+        res.status(400).json({ error: 'unknown_guide', guide: body.guide });
+        return;
+      }
+      const asOf = examAsOf(exam, body.guide);
       const user = currentUser(res);
 
       const { rows: active } = await db.query(
@@ -158,7 +167,7 @@ export function registerTestRoutes(app: Application, db: Db) {
 
       let questionIds: string[];
       try {
-        questionIds = sampleTest({ exam, bank: questions, seen });
+        questionIds = sampleTest({ exam: asOf, bank: questions, seen });
       } catch (err) {
         if (err instanceof BankTooSmallError) {
           res.status(409).json({ error: 'bank_too_small', have: err.have, need: err.need });
@@ -176,6 +185,7 @@ export function registerTestRoutes(app: Application, db: Db) {
         questionIds.length,
         meta.content_version,
         body.level ?? 'standard',
+        asOf.guide,
       ]);
       const row = rows[0];
       const body2: AttemptStart = {

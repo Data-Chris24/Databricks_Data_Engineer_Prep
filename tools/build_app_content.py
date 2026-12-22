@@ -143,8 +143,18 @@ def section_summaries(exam) -> list[dict]:
             "number": s.number,
             "title": s.title,
             "weight": s.weighting_pct,
+            # A guide section made of several units shows them as parts:
+            # its title and weighting, and this unit's place in it.
+            "part": s.part,
+            "guideTitle": s.guide_title,
+            "guideWeight": s.guide_weighting_pct,
             "objectives": [
-                {"id": o.id, "text": o.text, "lab": o.lab_feasibility}
+                {
+                    "id": o.id,
+                    "text": o.text,
+                    "lab": o.lab_feasibility,
+                    "pending": o.content_pending,
+                }
                 for o in s.objectives
             ],
         }
@@ -181,6 +191,13 @@ def collect_exams() -> tuple[list[dict], dict[str, dict]]:
             "guide": exam.guide_version,
             "sections": section_summaries(exam),
             "versions": versions,
+            # Why a guide dropped an objective, for the app's guide comparison.
+            "retiredNotes": {
+                o.id: o.retired_note
+                for u in exam.units.values()
+                for o in u.objectives
+                if o.retired_note
+            },
         })
     return exams, all_objectives
 
@@ -278,6 +295,35 @@ def check_fences(markdown: str, where: str, versions: list[str]) -> None:
         raise SystemExit(f"{where}:{open_at}: guide fence is never closed")
 
 
+def filter_guide(markdown: str, guide: str) -> str:
+    """The note as one guide version reads it: fenced passages outside that
+    version removed (markers included). Mirrors markdownForGuide in
+    app/shared/guides.ts - keep the two in step."""
+    out: list[str] = []
+    pos = 0
+    keep = True
+    for m in GUIDE_FENCE_RE.finditer(markdown):
+        if keep:
+            out.append(markdown[pos:m.start()])
+        if m.group(1):
+            keep = True
+        else:
+            attrs = dict(FENCE_ATTR_RE.findall(m.group(2)))
+            keep = attrs.get("from", guide) <= guide and ("to" not in attrs or guide < attrs["to"])
+        pos = m.end()
+    if keep:
+        out.append(markdown[pos:])
+    return "".join(out)
+
+
+def tocs_by_guide(markdown: str, versions: list[str], prefix: str = "") -> dict[str, list[dict]] | None:
+    """Per-guide tables of contents, only for a note that has fences: hiding a
+    passage changes which headings exist and how duplicate anchors number."""
+    if not GUIDE_FENCE_RE.search(markdown):
+        return None
+    return {v: toc_for(filter_guide(markdown, v), prefix=prefix) for v in versions}
+
+
 def collect_notes(exams: list[dict]) -> dict[str, dict]:
     """Section notes keyed by section id, with sub-pages from S<n>/ folders."""
     known = {s["id"]: (e["id"], s) for e in exams for s in e["sections"]}
@@ -304,6 +350,9 @@ def collect_notes(exams: list[dict]) -> dict[str, dict]:
             notes.setdefault(sid, _empty_note(sid, exam_id, section))
             notes[sid]["markdown"] = markdown
             notes[sid]["toc"] = toc_for(markdown)
+            by_guide = tocs_by_guide(markdown, versions[exam_id])
+            if by_guide:
+                notes[sid]["tocByGuide"] = by_guide
             first = next((ln for ln in markdown.splitlines() if ln.startswith("# ")), None)
             if first:
                 title = heading_text(first[2:])
@@ -329,6 +378,11 @@ def collect_notes(exams: list[dict]) -> dict[str, dict]:
                 "objective_ids": OBJECTIVE_RE.findall(objectives_line),
                 "markdown": markdown,
                 "toc": toc_for(markdown, prefix=f"{slug}--"),
+                **(
+                    {"tocByGuide": by_guide}
+                    if (by_guide := tocs_by_guide(markdown, versions[exam_id], prefix=f"{slug}--"))
+                    else {}
+                ),
             })
             continue
 
@@ -541,9 +595,31 @@ def collect() -> dict[str, object]:
     starters = collect_starters(exams)
     visuals = collect_visuals(notes)
 
-    families = {}
-    for exam in exams:
-        families[exam["id"]] = len({q["family"] for q in questions if q["exam"] == exam["id"]})
+    # A question belongs to every guide version in which one of its objectives
+    # is live; a version's tests and practice draw only from its own questions.
+    live = {
+        (e["id"], v["guide"]): {o["id"] for s in v["sections"] for o in s["objectives"]}
+        for e in exams
+        for v in e["versions"]
+    }
+    for q in questions:
+        q["guides"] = [
+            v["guide"]
+            for e in exams if e["id"] == q["exam"]
+            for v in e["versions"]
+            if live[(e["id"], v["guide"])] & set(q["objectives"])
+        ]
+
+    def family_count(exam_id: str, guide: str) -> int:
+        return len({q["family"] for q in questions if q["exam"] == exam_id and guide in q["guides"]})
+
+    # families_per_exam is the latest guide's count: the timed-test gate a new
+    # learner meets. families_per_guide has every version's.
+    families = {e["id"]: family_count(e["id"], e["guide"]) for e in exams}
+    families_per_guide = {
+        e["id"]: {v["guide"]: family_count(e["id"], v["guide"]) for v in e["versions"]}
+        for e in exams
+    }
 
     digest = hashlib.sha256()
     digest.update(json.dumps([exams, questions, notes, notebooks, starters, visuals], sort_keys=True).encode())
@@ -551,6 +627,7 @@ def collect() -> dict[str, object]:
         "content_version": digest.hexdigest()[:12],
         "question_count": len(questions),
         "families_per_exam": families,
+        "families_per_guide": families_per_guide,
         "notes_count": len(notes),
     }
     return {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { notebooks, notes } from '../../../../shared/content';
+import { sectionCode, weightLabel } from '../../../../shared/guides';
 import type { TrainingState } from '../../../../shared/types';
 import { Icon } from '../../components/Icon';
 import { ProgressRing } from '../../components/ProgressRing';
@@ -100,7 +101,7 @@ export function TrainingHome() {
     <div className="page">
       {(askResume && state?.resume && resumeSection) || startOverOpen ? (
         <ResumeModal
-          sectionLabel={resumeSection ? `S${resumeSection.number} · ${resumeSection.title}` : null}
+          sectionLabel={resumeSection ? `${sectionCode(resumeSection)} · ${resumeSection.title}` : null}
           initialStep={startOverOpen ? 'confirm' : 'prompt'}
           onClose={() => setStartOverOpen(false)}
           onContinue={() => {
@@ -134,14 +135,14 @@ export function TrainingHome() {
                 {completed} of {exam.sections.length} sections
               </div>
               <div className="section-sub" style={{ marginTop: 6 }}>
-                Sections {heavy.map((s) => s.number).join(' and ')} are {heavy.reduce((n, s) => n + s.weight, 0)}% of
+                Sections {heavy.map((s) => sectionCode(s).slice(1)).join(' and ')} are {Math.round(heavy.reduce((n, s) => n + s.weight, 0))}% of
                 the exam. Finish those first.
               </div>
             </div>
           </div>
           {nextSection ? (
             <Link to={`/train/${examId}/${nextSection.id}`} className="btn primary" style={{ marginTop: 18 }}>
-              {state?.sections[nextSection.id] ? 'Continue' : 'Start'} · S{nextSection.number} {nextSection.title}
+              {state?.sections[nextSection.id] ? 'Continue' : 'Start'} · {sectionCode(nextSection)} {nextSection.title}
               <Icon name="arrow-right" size={18} stroke={2} />
             </Link>
           ) : state ? (
@@ -179,7 +180,7 @@ export function TrainingHome() {
               const stateClass = p?.completed ? 'done' : p ? 'progress' : 'todo';
               return (
                 <Link key={s.id} to={`/train/${examId}/${s.id}`} className={`section-row${current ? ' current' : ''}`}>
-                  <span className="section-code">S{s.number}</span>
+                  <span className="section-code">{sectionCode(s)}</span>
                   <span className="section-main">
                     <span className="section-title">{s.title}</span>
                     <span className="section-sub">
@@ -194,7 +195,7 @@ export function TrainingHome() {
                     ) : null}
                   </span>
                   <span className={`chip${s.weight >= 20 ? ' hot' : ''}`} title="Share of the real exam">
-                    {s.weight}% of exam
+                    {weightLabel(s)}
                   </span>
                   <span className={`state ${stateClass}`}>
                     {p?.completed ? (

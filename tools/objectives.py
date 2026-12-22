@@ -58,6 +58,11 @@ class Objective:
     verify_in_workspace: bool = False
     note: str | None = None
     rows: list[ObjectiveRow] = field(default_factory=list)
+    # New in a guide whose lesson and questions are still being written: the
+    # coverage checks skip it until the section's update lands.
+    content_pending: bool = False
+    # Why the latest guide dropped it, when it did.
+    retired_note: str | None = None
 
     def row_in(self, version: str) -> ObjectiveRow | None:
         return next((r for r in self.rows if r.live_in(version)), None)
@@ -95,6 +100,12 @@ class Section:
     objectives: list[Objective] = field(default_factory=list)
     groups: list[str] = field(default_factory=list)
     unit_title: str = ""
+    # When a guide section is made of several units: the section's own title
+    # and weighting, and this unit's 1-based place in it (None when alone).
+    # weighting_pct is then this unit's share, split by live objectives.
+    guide_title: str = ""
+    guide_weighting_pct: int = 0
+    part: int | None = None
 
 
 @dataclass
@@ -219,6 +230,10 @@ def load_exam(exam_id: str, as_of: str | None = None) -> Exam:
                     verify_in_workspace=bool(o.get("verify_in_workspace", False)),
                     note=" ".join(o["note"].split()) if o.get("note") else None,
                     rows=rows,
+                    content_pending=bool(o.get("content_pending", False)),
+                    retired_note=(
+                        " ".join(o["retired_note"].split()) if o.get("retired_note") else None
+                    ),
                 )
             )
         exam.units[unit.id] = unit
@@ -226,6 +241,7 @@ def load_exam(exam_id: str, as_of: str | None = None) -> Exam:
     # The sections of this version, in guide order: each unit the guide lists,
     # holding only the objectives with a row live in this version.
     for g in guide.sections:
+        parts = []
         for uid in g.units:
             unit = exam.units.get(uid)
             if unit is None:
@@ -235,13 +251,21 @@ def load_exam(exam_id: str, as_of: str | None = None) -> Exam:
                 row = o.row_in(guide.version)
                 if row:
                     live.append(replace(o, text=row.text))
+            parts.append((unit, live))
+        total_live = sum(len(live) for _, live in parts) or 1
+        for i, (unit, live) in enumerate(parts, 1):
+            alone = len(parts) == 1
+            share = g.weighting_pct if alone else round(g.weighting_pct * len(live) / total_live, 1)
             exam.sections.append(
                 replace(
                     unit,
                     number=g.number,
-                    title=g.title if len(g.units) == 1 else unit.unit_title,
-                    weighting_pct=g.weighting_pct,
+                    title=g.title if alone else unit.unit_title,
+                    weighting_pct=share,
                     objectives=live,
+                    guide_title=g.title,
+                    guide_weighting_pct=g.weighting_pct,
+                    part=None if alone else i,
                 )
             )
 

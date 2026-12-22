@@ -62,13 +62,16 @@ export function sectionById(id: string): SectionSummary | undefined {
   return sectionIndex.get(id);
 }
 
-export function questionsFor(exam: ExamId, section?: string): Question[] {
-  return questions.filter((q) => q.exam === exam && (!section || q.section === section));
+/** An exam's questions, optionally one section's, optionally only one guide version's. */
+export function questionsFor(exam: ExamId, section?: string, guide?: string): Question[] {
+  return questions.filter(
+    (q) => q.exam === exam && (!section || q.section === section) && (!guide || q.guides.includes(guide)),
+  );
 }
 
-/** Distinct families (a question plus its variants) available for an exam. */
-export function familiesFor(exam: ExamId): number {
-  return new Set(questionsFor(exam).map((q) => q.family)).size;
+/** Distinct families (a question plus its variants) available for an exam, or one guide of it. */
+export function familiesFor(exam: ExamId, guide?: string): number {
+  return new Set(questionsFor(exam, undefined, guide).map((q) => q.family)).size;
 }
 
 /** Repo-relative paths of a section's required lesson notebooks, in order: the assignment gate. */

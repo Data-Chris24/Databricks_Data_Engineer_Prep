@@ -31,13 +31,21 @@ export interface ObjectiveSummary {
   id: string;
   text: string;
   lab: 'full' | 'partial' | 'theory_only';
+  /** New in this guide; its lesson and questions are still being written. */
+  pending: boolean;
 }
 
 export interface SectionSummary {
   id: string;
   number: number;
   title: string;
+  /** This unit's share of the exam, in percent (a part's share of its section). */
   weight: number;
+  /** 1-based place in a guide section made of several units; null when alone. */
+  part: number | null;
+  /** The guide section's own title and weighting (same as title/weight when alone). */
+  guideTitle: string;
+  guideWeight: number;
   objectives: ObjectiveSummary[];
 }
 
@@ -51,6 +59,8 @@ export interface Exam {
   sections: SectionSummary[];
   /** Every tracked guide version, oldest first; the fields above are the latest. */
   versions: GuideVersionSnapshot[];
+  /** Why a guide version dropped an objective, by objective id. */
+  retiredNotes: Record<string, string>;
 }
 
 /** The objective map as one guide version printed it. */
@@ -85,6 +95,8 @@ export interface Question {
   variant_of: string | null;
   /** Root of the variant chain. Test mode draws one question per family. */
   family: string;
+  /** Guide versions this question belongs to: those where one of its objectives is live. */
+  guides: string[];
 }
 
 export interface TocEntry {
@@ -100,6 +112,8 @@ export interface SubPage {
   objective_ids: string[];
   markdown: string;
   toc: TocEntry[];
+  /** Only for a page with guide fences: its table of contents per guide version. */
+  tocByGuide?: Record<string, TocEntry[]>;
 }
 
 export interface SectionNote {
@@ -109,6 +123,8 @@ export interface SectionNote {
   weight: number;
   markdown: string;
   toc: TocEntry[];
+  /** Only for a note with guide fences: its table of contents per guide version. */
+  tocByGuide?: Record<string, TocEntry[]>;
   subpages: SubPage[];
 }
 
@@ -151,7 +167,9 @@ export interface SectionNotebooks {
 export interface ContentMeta {
   content_version: string;
   question_count: number;
+  /** Families in each exam's latest guide. */
   families_per_exam: Record<ExamId, number>;
+  families_per_guide: Record<ExamId, Record<string, number>>;
   notes_count: number;
 }
 
@@ -161,6 +179,8 @@ export interface Me {
   userId: string;
   displayName: string | null;
   lastArea: Area | null;
+  /** Guide version each exam is pinned to; an exam missing here follows the latest. */
+  guides: Partial<Record<ExamId, string>>;
 }
 
 export interface AppConfig {
@@ -221,6 +241,8 @@ export interface AttemptSummary {
   scoreTotal: number;
   contentVersion: string;
   level: TestLevel;
+  /** The guide version the test was drawn against. */
+  guide: string;
 }
 
 export interface Attempt extends AttemptSummary {
