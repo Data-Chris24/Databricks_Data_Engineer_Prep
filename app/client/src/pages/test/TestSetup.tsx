@@ -20,7 +20,7 @@ export function TestSetup() {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [level, setLevel] = useState<TestLevel>('standard');
-  const families = familiesFor(examId);
+  const families = familiesFor(examId, exam.guide);
   const canTest = families >= exam.items;
 
   // Switching exam resets the timer field to that exam's official limit.
@@ -41,7 +41,7 @@ export function TestSetup() {
     setError(null);
     try {
       const override = minutes < exam.minutes ? { timeLimitSecondsOverride: Math.max(60, Math.round(minutes * 60)) } : {};
-      const a = await store.startAttempt(examId, { ...override, level });
+      const a = await store.startAttempt(examId, { ...override, level, guide: exam.guide });
       void navigate(`/test/attempt/${a.attemptId}`, { replace: true });
     } catch (err) {
       if (err instanceof AttemptActiveError) {

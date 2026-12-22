@@ -92,3 +92,27 @@ describe('an optional extra assignment, in the in-memory store', () => {
     expect((await store.assignment('ASSOC-S2')).provisioned).toBe(false);
   });
 });
+
+describe('guide versions in the memory store', () => {
+  it('pins an exam to an earlier guide, and following the latest unpins it', async () => {
+    const store = new MemoryStore();
+    expect((await store.me()).guides).toEqual({});
+    await store.setGuide('professional', '2026-07-03');
+    expect((await store.me()).guides).toEqual({ professional: '2026-07-03' });
+    await store.setGuide('professional', '2026-10-09');
+    expect((await store.me()).guides).toEqual({});
+    await expect(store.setGuide('professional', '1999-01-01')).rejects.toThrow();
+  });
+
+  it('draws a test against the requested guide and records it', async () => {
+    const store = new MemoryStore();
+    const july = await store.startAttempt('professional', { guide: '2026-07-03' });
+    expect(july.questionIds).toHaveLength(59);
+    const a = await store.attempt(july.attemptId);
+    expect(a.guide).toBe('2026-07-03');
+    await store.submit(july.attemptId, false);
+    const current = await store.startAttempt('professional');
+    expect(current.questionIds).toHaveLength(60);
+    expect((await store.attempt(current.attemptId)).guide).toBe('2026-10-09');
+  });
+});

@@ -22,6 +22,7 @@ const q = (id: string, correct: Question['correct']): Question => ({
   tags: [],
   variant_of: null,
   family: id,
+  guides: ['2026-05-04'],
 });
 
 const bank = new Map([

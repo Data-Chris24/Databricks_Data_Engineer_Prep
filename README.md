@@ -20,9 +20,9 @@ assignment and questions. Work now goes into depth and polish rather than gaps.
 
 | | State |
 | --- | --- |
-| Objective maps (78 objectives, both exams) | ✅ Complete, traced to official guides |
+| Objective maps (78 objectives in the current guides, both exams) | ✅ Complete, traced to official guides; earlier guide versions kept |
 | Free Edition feasibility analysis | ✅ Verified against a live workspace |
-| Question bank | ✅ 197 questions covering all 78 objectives, each with near misses for Medium and Hard; some objectives have only one or two questions so far |
+| Question bank | ✅ 250 questions; every objective is covered except four added by the October 2026 Professional guide, which are being written |
 | Notes, lessons, assignments | ✅ All 17 sections, with interactive diagrams in the notes |
 | Study app | ✅ Databricks App in [`app/`](app/): Learn + Test, practice and timed tests for both exams |
 
@@ -220,11 +220,11 @@ The objective maps are still the source of truth if you prefer paper:
 
 | | Associate | Professional |
 | --- | --- | --- |
-| Scored items | 45 | 59 |
+| Scored items | 45 | 60 |
 | Time | 90 min | 120 min |
 | Fee | USD 200 | USD 200 |
 | Validity | 2 years | 2 years |
-| Guide version tracked | 2026-05-04 | 2026-07-03 |
+| Guide version tracked | 2026-05-04 | 2026-10-09 (2026-07-03 kept) |
 
 Databricks revises these guides. Before booking, check the version you're studying
 against the live one — [`docs/exam-guides/SOURCES.md`](docs/exam-guides/SOURCES.md)

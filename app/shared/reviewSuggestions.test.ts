@@ -39,7 +39,10 @@ describe('objectiveAnchor', () => {
   it('finds a heading for every objective of both exams', () => {
     for (const id of ['associate', 'professional'] as const) {
       for (const s of examById(id)!.sections) {
-        for (const o of s.objectives) expect(objectiveAnchor(notes[s.id], o.id), o.id).toBeTruthy();
+        // A pending objective is new in its guide; its lesson is still being written.
+        for (const o of s.objectives.filter((x) => !x.pending)) {
+          expect(objectiveAnchor(notes[s.id], o.id), o.id).toBeTruthy();
+        }
       }
     }
   });

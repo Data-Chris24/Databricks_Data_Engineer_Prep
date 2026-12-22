@@ -52,7 +52,7 @@ export function Home() {
   const sectionCount = exam.sections.length;
   const notebookCount = exam.sections.reduce((n, s) => n + (notebooks[s.id]?.lessons.length ?? 0), 0);
   const noteCount = exam.sections.filter((s) => notes[s.id]).length;
-  const families = familiesFor(examId);
+  const families = familiesFor(examId, exam.guide);
   const half = (which: Area) => `home-half ${which}`;
 
   return (

@@ -307,8 +307,14 @@ def check_coverage(per_objective: dict[str, int]) -> None:
     pct = covered / len(objectives) * 100 if objectives else 0
     print(f"  {covered}/{len(objectives)} objectives have at least one question ({pct:.0f}%)")
 
-    if uncovered:
-        warn(f"{len(uncovered)} objectives have no questions yet")
+    # content_pending: new in a guide, questions are being written in its
+    # section's update. Planned, so reported rather than warned about.
+    pending = [oid for oid in uncovered if objectives[oid].content_pending]
+    missing = [oid for oid in uncovered if not objectives[oid].content_pending]
+    if pending:
+        print(f"  {len(pending)} new objective(s) still being written: {', '.join(pending)}")
+    if missing:
+        warn(f"{len(missing)} objectives have no questions yet: {', '.join(missing)}")
 
 
 def check_notebook_cells() -> None:

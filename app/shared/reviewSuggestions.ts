@@ -21,6 +21,8 @@ export interface MissedObjective {
 export interface ReviewSuggestion {
   sectionId: string;
   number: number;
+  part: number | null;
+  guideWeight: number;
   title: string;
   weight: number;
   correct: number;
@@ -59,6 +61,8 @@ export function suggestReview(
     out.push({
       sectionId: s.id,
       number: s.number,
+      part: s.part,
+      guideWeight: s.guideWeight,
       title: s.title,
       weight: s.weight,
       correct: rows.length - wrong.length,

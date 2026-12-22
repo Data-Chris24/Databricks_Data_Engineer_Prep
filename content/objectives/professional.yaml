@@ -99,6 +99,48 @@ guide_versions:
         weighting_pct: 6
         units: [PRO-S10]
 
+  - version: "2026-10-09"
+    retrieved: "2026-10-27"
+    scored_items: 60
+    weighting_source: exam_guide_pdf
+    sections:
+      - number: 1
+        title: Developing Code for Data Processing using Python and SQL
+        weighting_pct: 23
+        units: [PRO-S1]
+      - number: 2
+        title: Data Ingestion & Acquisition
+        weighting_pct: 12
+        units: [PRO-S2, PRO-S4]
+      - number: 3
+        title: Data Manipulation
+        weighting_pct: 12
+        units: [PRO-S3]
+      - number: 4
+        title: Monitoring and Alerting
+        weighting_pct: 10
+        units: [PRO-S5]
+      - number: 5
+        title: Cost & Performance Optimization
+        weighting_pct: 15
+        units: [PRO-S6]
+      - number: 6
+        title: Ensuring Data Security and Compliance
+        weighting_pct: 8
+        units: [PRO-S7]
+      - number: 7
+        title: Data Governance
+        weighting_pct: 5
+        units: [PRO-S8]
+      - number: 8
+        title: Debugging and Deploying
+        weighting_pct: 10
+        units: [PRO-S9]
+      - number: 9
+        title: Data Modeling
+        weighting_pct: 5
+        units: [PRO-S10]
+
 sections:
   - id: PRO-S1
     title: Developing Code for Data Processing using Python and SQL
@@ -109,11 +151,21 @@ sections:
     objectives:
       - id: PRO-S1-O1
         group: python_tooling
-        text: >-
-          Design and implement a scalable Python project structure optimized for
-          Declarative Automation Bundles (formerly Databricks Asset Bundles /
-          DABs), enabling modular development, deployment automation, and CI/CD
-          integration.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Design and implement a scalable Python project
+              structure optimized for Declarative Automation
+              Bundles (formerly Databricks Asset Bundles / DABs),
+              enabling modular development, deployment automation,
+              and CI/CD integration.
+          - from: "2026-10-09"
+            text: >-
+              Implement scalable Python project structures for
+              Declarative Automation Bundles (formerly Databricks
+              Asset Bundles / DABs) to support modular development
+              and CI/CD integration.
       - id: PRO-S1-O2
         group: python_tooling
         free_edition_lab: partial
@@ -122,43 +174,114 @@ sections:
           Notebook-scoped %pip and serverless environments cover most of this.
           Cluster-scoped libraries and init scripts - and the conflicts they
           cause - need classic compute.
-        text: >-
-          Manage and troubleshoot external third-party library installations and
-          dependencies in Databricks, including PyPI packages, local wheels, and
-          source archives.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Manage and troubleshoot external third-party library
+              installations and dependencies in Databricks,
+              including PyPI packages, local wheels, and source
+              archives.
+          - from: "2026-10-09"
+            text: >-
+              Apply troubleshooting techniques to dependency
+              conflicts and installation failures for external
+              libraries (PyPI, local wheels, source archives)
+              across serverless, pipeline, and bundle-deployed
+              environments.
       - id: PRO-S1-O3
         group: python_tooling
-        text: Develop User-Defined Functions (UDFs) using Pandas/Python UDF.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Develop User-Defined Functions (UDFs) using
+              Pandas/Python UDF.
+          - from: "2026-10-09"
+            text: >-
+              Develop User-Defined Functions (UDFs) using Pandas,
+              Python, and SQL, including Unity Catalog functions
+              for the given constraints.
       - id: PRO-S1-O4
         group: etl_pipelines
-        text: >-
-          Build and manage reliable, production-ready data pipelines for batch and
-          streaming data using Lakeflow Spark Declarative Pipelines and Auto
-          Loader.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Build and manage reliable, production-ready data
+              pipelines for batch and streaming data using
+              Lakeflow Spark Declarative Pipelines and Auto
+              Loader.
+          - from: "2026-10-09"
+            text: >-
+              Create production-ready data pipelines for streaming
+              data using Lakeflow Pipelines and Auto Loader.
       - id: PRO-S1-O5
         group: etl_pipelines
-        text: Create and automate ETL workloads using Jobs via UI/APIs/CLI.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Create and automate ETL workloads using Jobs via
+              UI/APIs/CLI.
+          - from: "2026-10-09"
+            text: >-
+              Create and automate ETL workloads using Lakeflow
+              Jobs via the UI, API, and CLI.
       - id: PRO-S1-O6
         group: etl_pipelines
-        text: >-
-          Explain the advantages and disadvantages of streaming tables compared to
-          materialized views.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Explain the advantages and disadvantages of
+              streaming tables compared to materialized views.
+          - from: "2026-10-09"
+            text: >-
+              Choose between a streaming table and a materialized
+              view for a given latency, cost, and refresh
+              requirement.
       - id: PRO-S1-O7
         group: etl_pipelines
-        text: >-
-          Use AUTO CDC APIs (formerly APPLY CHANGES) to simplify CDC in Lakeflow
-          Spark Declarative Pipelines.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use AUTO CDC APIs (formerly APPLY CHANGES) to
+              simplify CDC in Lakeflow Spark Declarative
+              Pipelines.
+          - from: "2026-10-09"
+            text: >-
+              Implement CDC pipelines using AUTO CDC APIs
+              (formerly APPLY CHANGES) in Lakeflow Pipelines,
+              including SCD Type 1 and Type 2 via
+              stored_as_scd_type.
       - id: PRO-S1-O8
         group: etl_pipelines
-        text: >-
-          Compare Spark Structured Streaming and Lakeflow Spark Declarative
-          Pipelines to determine the optimal approach for building scalable ETL
-          pipelines.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Compare Spark Structured Streaming and Lakeflow
+              Spark Declarative Pipelines to determine the optimal
+              approach for building scalable ETL pipelines.
+          - from: "2026-10-09"
+            text: >-
+              Choose between Spark Structured Streaming and Apache
+              Spark Declarative Pipelines for scalable ETL given
+              operational constraints.
       - id: PRO-S1-O9
         group: etl_pipelines
-        text: >-
-          Create a pipeline component that uses control flow operators (e.g.,
-          if/else, for/each, etc.).
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Create a pipeline component that uses control flow
+              operators (e.g., if/else, for/each, etc.).
+          - from: "2026-10-09"
+            text: >-
+              Create Lakeflow Jobs that use control-flow operators
+              such as If/Else conditions and For Each loops.
       - id: PRO-S1-O10
         group: etl_pipelines
         free_edition_lab: partial
@@ -166,61 +289,176 @@ sections:
         note: >-
           Retry and environment config is doable on serverless; selecting
           high-memory compute for a notebook task is not.
-        text: >-
-          Choose the appropriate configs for environments and dependencies, high
-          memory for notebook tasks, and auto-optimization to disallow retries.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Choose the appropriate configs for environments and
+              dependencies, high memory for notebook tasks, and
+              auto-optimization to disallow retries.
+          - from: "2026-10-09"
+            text: >-
+              Choose appropriate compute and configuration for
+              environments and dependencies - including serverless
+              compute (serverless environments, dependency
+              management, performance mode), high-memory notebook
+              tasks, and auto-optimization settings (e.g.,
+              disallowing retries).
       - id: PRO-S1-O11
         group: etl_pipelines
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Develop unit and integration tests using
+              assertDataFrameEqual, assertSchemaEqual,
+              DataFrame.transform, and testing frameworks, to
+              ensure code correctness, including a built-in
+              debugger.
+          - from: "2026-10-09"
+            text: >-
+              Develop unit and integration tests using
+              assertDataFrameEqual, assertSchemaEqual,
+              DataFrame.transform, and testing frameworks to
+              ensure code correctness.
+      - id: PRO-S1-O12
+        group: etl_pipelines
+        from: "2026-10-09"
+        content_pending: true
         text: >-
-          Develop unit and integration tests using assertDataFrameEqual,
-          assertSchemaEqual, DataFrame.transform, and testing frameworks, to
-          ensure code correctness, including a built-in debugger.
+          Apply Structured Streaming stateful-processing semantics,
+          including watermarks, output modes, foreachBatch, and
+          checkpoints for fault-tolerant exactly-once state recovery.
 
   - id: PRO-S2
     title: Data Ingestion & Acquisition
     objectives:
       - id: PRO-S2-O1
-        text: >-
-          Design and implement data ingestion pipelines to efficiently ingest a
-          variety of data formats including Delta Lake, Parquet, ORC, AVRO, JSON,
-          CSV, XML, Text and Binary from diverse sources such as message buses and
-          cloud storage.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Design and implement data ingestion pipelines to
+              efficiently ingest a variety of data formats
+              including Delta Lake, Parquet, ORC, AVRO, JSON, CSV,
+              XML, Text and Binary from diverse sources such as
+              message buses and cloud storage.
+          - from: "2026-10-09"
+            text: >-
+              Develop data ingestion pipelines to ingest a variety
+              of data formats, including Delta Lake, Parquet,
+              JSON, Iceberg, CSV, and Binary from diverse sources
+              such as message buses (Kafka, Kinesis, Pub/Sub) and
+              cloud storage.
       - id: PRO-S2-O2
+        to: "2026-10-09"
+        retired_note: >-
+          The October 2026 guide drops the append-only objective;
+          incremental CDC (PRO-S2-O3) takes its place.
         text: >-
           Create an append-only data pipeline capable of handling both batch and
           streaming data using Delta.
+      - id: PRO-S2-O3
+        from: "2026-10-09"
+        content_pending: true
+        text: >-
+          Configure incremental CDC pipelines using Lakeflow Pipelines
+          with Delta or Iceberg as the target table format.
+      - id: PRO-S2-O4
+        verify_in_workspace: true
+        note: >-
+          Lakeflow Connect database connectors run an ingestion
+          gateway on classic compute; whether Free Edition can create
+          one is unmeasured.
+        from: "2026-10-09"
+        content_pending: true
+        text: >-
+          Configure CDC ingestion pipelines from relational database
+          sources, including SQL Server, MySQL, and PostgreSQL, using
+          Lakeflow Connect.
 
   - id: PRO-S3
     title: Data Transformation, Cleansing, and Quality
     objectives:
       - id: PRO-S3-O1
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Write efficient Spark SQL and PySpark code to apply
+              advanced data transformations, including window
+              functions, joins, and aggregations, to manipulate
+              and analyze large datasets.
+          - from: "2026-10-09"
+            text: >-
+              Apply advanced data transformations, including
+              window functions, joins, and aggregations, using
+              Spark SQL and PySpark to process large datasets.
+      - id: PRO-S3-O3
+        from: "2026-10-09"
+        content_pending: true
         text: >-
-          Write efficient Spark SQL and PySpark code to apply advanced data
-          transformations, including window functions, joins, and aggregations, to
-          manipulate and analyze large datasets.
+          Develop a model and query semi-structured data using the
+          VARIANT data type and related functions (e.g., parse_json,
+          variant_get).
+      - id: PRO-S3-O4
+        verify_in_workspace: true
+        note: >-
+          ai_query needs a model serving endpoint; which foundation
+          models Free Edition can call, and at what rate, is
+          unmeasured.
+        from: "2026-10-09"
+        content_pending: true
+        text: >-
+          Apply AI functions, including ai_query, to perform model
+          inference within data pipelines for enrichment and
+          classification tasks.
       - id: PRO-S3-O2
-        text: >-
-          Develop a quarantining process for bad data with Lakeflow Spark
-          Declarative Pipelines, or Auto Loader in classic jobs.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Develop a quarantining process for bad data with
+              Lakeflow Spark Declarative Pipelines, or Auto Loader
+              in classic jobs.
+          - from: "2026-10-09"
+            text: >-
+              Implement data quality expectations in Lakeflow
+              Pipelines to quarantine, drop, or fail on bad
+              records.
 
   - id: PRO-S4
     title: Data Sharing and Federation
     objectives:
       - id: PRO-S4-O1
+        verify_in_workspace: true
         free_edition_lab: partial
         note: >-
-          Settled by measurement 2026-09-09. The whole provider side is hands-on:
-          CREATE SHARE, ALTER SHARE ADD TABLE/VOLUME with aliases and history
-          options, CREATE RECIPIENT (DATABRICKS auth), GRANT SELECT ON SHARE,
-          SHOW ALL IN SHARE and SHOW GRANTS ON SHARE. Open-protocol (TOKEN)
-          recipients are refused - "External Delta Sharing is not enabled on the
-          metastore", delta_sharing_scope is INTERNAL. The consumer side needs a
-          second metastore: sharing to your own produces no provider, so
-          CREATE CATALOG ... USING SHARE cannot be run.
-        text: >-
-          Demonstrate Delta Sharing securely between Databricks deployments using
-          Databricks-to-Databricks sharing (D2D) or to external platforms using
-          the open sharing protocol (D2O).
+          Settled by measurement 2026-09-09. The whole provider side
+          is hands-on: CREATE SHARE, ALTER SHARE ADD TABLE/VOLUME with
+          aliases and history options, CREATE RECIPIENT (DATABRICKS
+          auth), GRANT SELECT ON SHARE, SHOW ALL IN SHARE and SHOW
+          GRANTS ON SHARE. Open-protocol (TOKEN) recipients are
+          refused - "External Delta Sharing is not enabled on the
+          metastore", delta_sharing_scope is INTERNAL. The consumer
+          side needs a second metastore: sharing to your own produces
+          no provider, so CREATE CATALOG ... USING SHARE cannot be
+          run. Clean Rooms is new in the October 2026 guide and
+          unmeasured on Free Edition.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Demonstrate Delta Sharing securely between
+              Databricks deployments using
+              Databricks-to-Databricks sharing (D2D) or to
+              external platforms using the open sharing protocol
+              (D2O).
+          - from: "2026-10-09"
+            text: >-
+              Implement OpenSharing (D2D and Databricks-to-Open)
+              and Clean Rooms for privacy-preserving
+              collaboration.
       - id: PRO-S4-O2
         free_edition_lab: partial
         note: >-
@@ -234,9 +472,17 @@ sections:
           databricks-type connection pointed at this workspace's own SQL
           warehouse. A Lakebase Postgres target is untested: the account gets one
           Lakebase project and it is reserved for the study app.
-        text: >-
-          Configure Lakehouse Federation with proper governance across the
-          supported source systems.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Configure Lakehouse Federation with proper
+              governance across the supported source systems.
+          - from: "2026-10-09"
+            text: >-
+              Configure Lakehouse Federation with governance
+              across supported source systems, applying UC
+              permissions and connection-level credentials.
       - id: PRO-S4-O3
         free_edition_lab: theory_only
         note: >-
@@ -246,6 +492,10 @@ sections:
           INTERNAL, and enabling external sharing is a metastore-admin setting
           not available on Free Edition. Covered as theory, with the measured
           refusal shown in the lesson.
+        to: "2026-10-09"
+        retired_note: >-
+          Folded into PRO-S4-O1: OpenSharing's Databricks-to-Open
+          protocol is how data reaches any platform.
         text: >-
           Use Delta Sharing to share live data from the Lakehouse to any computing
           platform.
@@ -264,9 +514,17 @@ sections:
           information_schema, lakeflow, mlflow, query, serving, storage, tags.
           system.billing.usage and system.access.audit both return rows, so cost
           and audit observability are fully hands-on.
-        text: >-
-          Use system tables for observability over resource utilization, cost,
-          auditing and workload monitoring.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use system tables for observability over resource
+              utilization, cost, auditing and workload monitoring.
+          - from: "2026-10-09"
+            text: >-
+              Use Databricks system tables (billing, compute,
+              access, lakeflow) for cost analysis, auditing, and
+              workload monitoring.
       - id: PRO-S5-O2
         group: monitoring
         free_edition_lab: partial
@@ -274,50 +532,144 @@ sections:
         note: >-
           Query Profiler works on the SQL warehouse. Spark UI depth is the gap -
           see ASSOC-S6-O3.
+        to: "2026-10-09"
+        retired_note: >-
+          The October 2026 guide drops Query Profiler / Spark UI
+          monitoring from this section; the query profile stays in
+          PRO-S6-O5 and PRO-S9-O1.
         text: Use Query Profiler UI and Spark UI to monitor workloads.
       - id: PRO-S5-O3
         group: monitoring
-        text: >-
-          Use the Databricks REST APIs / Databricks CLI for monitoring jobs and
-          pipelines.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use the Databricks REST APIs / Databricks CLI for
+              monitoring jobs and pipelines.
+          - from: "2026-10-09"
+            text: >-
+              Use Databricks REST APIs / CLI and SDK for
+              monitoring and analyzing jobs and pipelines.
       - id: PRO-S5-O4
         group: monitoring
-        text: >-
-          Use Lakeflow Spark Declarative Pipelines event logs to monitor
-          pipelines.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use Lakeflow Spark Declarative Pipelines event logs
+              to monitor pipelines.
+          - from: "2026-10-09"
+            text: >-
+              Use pipeline event logs to monitor pipeline health
+              and data quality.
       - id: PRO-S5-O5
         group: alerting
-        text: Use SQL Alerts to monitor data quality.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use SQL Alerts to monitor data quality.
+          - from: "2026-10-09"
+            text: >-
+              Use Databricks Lakehouse alerts to monitor governed
+              business metrics, data quality and anomaly signals,
+              usage and cost, SQL warehouse/query health, audit
+              and security events, AI agent quality, and Lakeflow
+              Job branching.
       - id: PRO-S5-O6
         group: alerting
-        text: >-
-          Use the Lakeflow Jobs UI and Jobs API to set up notifications for job
-          status and performance issues.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use the Lakeflow Jobs UI and Jobs API to set up
+              notifications for job status and performance issues.
+          - from: "2026-10-09"
+            text: >-
+              Use Lakeflow Jobs UI and Jobs API to monitor job
+              status and performance metrics.
 
   - id: PRO-S6
     title: Cost & Performance Optimization
     objectives:
       - id: PRO-S6-O1
-        text: >-
-          Understand how and why using Unity Catalog managed tables reduces
-          operational overhead and maintenance burden.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Understand how and why using Unity Catalog managed
+              tables reduces operational overhead and maintenance
+              burden.
+          - from: "2026-10-09"
+            text: >-
+              Explain how Unity Catalog managed tables, Predictive
+              Optimization, and Liquid Clustering reduce
+              operational and maintenance overhead for a given
+              workload.
       - id: PRO-S6-O2
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Understand Delta optimization techniques, such as
+              deletion vectors and liquid clustering.
+          - from: "2026-10-09"
+            text: >-
+              Choose the appropriate Delta optimization technique
+              (deletion vectors, Liquid Clustering, CLUSTER BY
+              AUTO) for a given table access pattern.
+      - id: PRO-S6-O6
+        verify_in_workspace: true
+        note: >-
+          Serverless SQL warehouses manage the disk cache themselves;
+          how much of its behaviour is observable on Free Edition is
+          unmeasured.
+        from: "2026-10-09"
+        content_pending: true
         text: >-
-          Understand Delta optimization techniques, such as deletion vectors and
-          liquid clustering.
+          Understand how caching (Delta cache) improves query
+          performance for repeated reads of the same data.
       - id: PRO-S6-O3
+        to: "2026-10-09"
+        retired_note: >-
+          The October 2026 guide drops data skipping / file pruning as
+          an objective of its own; it lives on in PRO-S6-O5's query
+          profile.
         text: >-
           Understand the optimization techniques used by Databricks to ensure the
           performance of queries on large datasets (data skipping, file pruning,
           etc.).
       - id: PRO-S6-O4
-        text: >-
-          Apply Change Data Feed (CDF) to address specific limitations of
-          streaming tables and enhance latency.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Apply Change Data Feed (CDF) to address specific
+              limitations of streaming tables and enhance latency.
+          - from: "2026-10-09"
+            text: >-
+              Apply Change Data Feed (CDF) to expose row-level
+              changes (updates/deletes) for efficient incremental
+              downstream processing.
       - id: PRO-S6-O5
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use the query profile to analyze the query and
+              identify bottlenecks, such as bad data skipping,
+              inefficient types of joins, and data shuffling.
+          - from: "2026-10-09"
+            text: >-
+              Use the query profile to identify performance
+              bottlenecks, such as data-skipping inefficiencies,
+              join strategies, and shuffle operations.
+      - id: PRO-S6-O7
+        from: "2026-10-09"
+        content_pending: true
         text: >-
-          Use the query profile to analyze the query and identify bottlenecks, such
-          as bad data skipping, inefficient types of joins, and data shuffling.
+          Compare Liquid Clustering vs partitioning/ZORDER for a given
+          table size and query pattern.
 
   - id: PRO-S7
     title: Ensuring Data Security and Compliance
@@ -327,38 +679,109 @@ sections:
     objectives:
       - id: PRO-S7-O1
         group: security_mechanisms
-        text: >-
-          Use ACLs to secure workspace objects, enforcing the principle of least
-          privilege, including enforcing principles like least privilege and
-          policy enforcement.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use ACLs to secure workspace objects, enforcing the
+              principle of least privilege, including enforcing
+              principles like least privilege and policy
+              enforcement.
+          - from: "2026-10-09"
+            text: >-
+              Apply least-privilege access control lists (ACLs) to
+              secure Unity Catalog securable objects and workspace
+              resources.
       - id: PRO-S7-O2
+        verify_in_workspace: true
         group: security_mechanisms
-        text: Use row filters and column masks to filter and mask sensitive table data.
+        note: >-
+          ABAC policies with governed tags are new in the October 2026
+          guide and unmeasured on Free Edition.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Use row filters and column masks to filter and mask
+              sensitive table data.
+          - from: "2026-10-09"
+            text: >-
+              Apply attribute-based access control (ABAC) policies
+              with governed tags to enforce row filters and column
+              masks at scale.
       - id: PRO-S7-O3
         group: security_mechanisms
-        text: >-
-          Apply anonymization and pseudonymization methods, such as hashing,
-          tokenization, suppression, and generalization, to confidential data.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Apply anonymization and pseudonymization methods,
+              such as hashing, tokenization, suppression, and
+              generalization, to confidential data.
+          - from: "2026-10-09"
+            text: >-
+              Apply anonymization and pseudonymization methods -
+              such as hashing, tokenization, suppression, and
+              generalization - to confidential data (e.g., using
+              column masks and related Unity Catalog features).
       - id: PRO-S7-O4
         group: compliance
-        text: >-
-          Implement a compliant batch and streaming pipeline that detects and
-          applies masking of PII to ensure data privacy.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Implement a compliant batch and streaming pipeline
+              that detects and applies masking of PII to ensure
+              data privacy.
+          - from: "2026-10-09"
+            text: >-
+              Implement a compliant data pipeline that enforces
+              PII detection and masking controls across batch and
+              streaming workloads using Unity Catalog features.
       - id: PRO-S7-O5
         group: compliance
-        text: >-
-          Develop a data purging solution ensuring compliance with data retention
-          policies.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Develop a data purging solution ensuring compliance
+              with data retention policies.
+          - from: "2026-10-09"
+            text: >-
+              Implement a data purging strategy that satisfies
+              data retention and deletion policies (e.g., GDPR
+              right-to-erasure, GDPR right-to-be-forgotten
+              deletion) using Delta Lake and Unity Catalog
+              features.
 
   - id: PRO-S8
     title: Data Governance
     objectives:
       - id: PRO-S8-O1
-        text: >-
-          Create and add descriptions/metadata about enterprise data to make it
-          more discoverable.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Create and add descriptions/metadata about
+              enterprise data to make it more discoverable.
+          - from: "2026-10-09"
+            text: >-
+              Demonstrate understanding of Unity Catalog tags and
+              comments as mechanisms for adding metadata to
+              securable objects to improve data discoverability.
       - id: PRO-S8-O2
-        text: Demonstrate understanding of the Unity Catalog permission inheritance model.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Demonstrate understanding of the Unity Catalog
+              permission inheritance model.
+          - from: "2026-10-09"
+            text: >-
+              Demonstrate understanding of the Unity Catalog
+              permission inheritance model as a mechanism for
+              managing access control across catalogs, schemas,
+              and objects.
 
   - id: PRO-S9
     title: Debugging and Deploying
@@ -384,36 +807,85 @@ sections:
           and parameter overrides.
       - id: PRO-S9-O3
         group: debugging
+        to: "2026-10-09"
+        retired_note: >-
+          The October 2026 guide drops this; pipeline event logs are
+          monitored under PRO-S5-O4.
         text: >-
           Use Lakeflow Spark Declarative Pipelines event logs and the Spark UI to
           debug Lakeflow Spark Declarative Pipelines and Spark pipelines.
       - id: PRO-S9-O4
         group: cicd
-        text: >-
-          Build and deploy Databricks resources using Declarative Automation
-          Bundles (formerly Databricks Asset Bundles).
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Build and deploy Databricks resources using
+              Declarative Automation Bundles (formerly Databricks
+              Asset Bundles).
+          - from: "2026-10-09"
+            text: >-
+              Deploy Databricks resources using Declarative
+              Automation Bundles (formerly Databricks Asset
+              Bundles).
       - id: PRO-S9-O5
         group: cicd
-        text: >-
-          Configure and integrate with Git-based CI/CD workflows and Databricks
-          Git folders (formerly Repos) for notebook and code deployment.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Configure and integrate with Git-based CI/CD
+              workflows and Databricks Git folders (formerly
+              Repos) for notebook and code deployment.
+          - from: "2026-10-09"
+            text: >-
+              Configure Git-based CI/CD workflows using Databricks
+              Git folders (formerly Repos) to deploy notebooks and
+              code.
 
   - id: PRO-S10
     title: Data Modeling
     objectives:
       - id: PRO-S10-O1
-        text: >-
-          Design and implement scalable data models using Delta Lake to manage
-          large datasets.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Design and implement scalable data models using
+              Delta Lake to manage large datasets.
+          - from: "2026-10-09"
+            text: >-
+              Design scalable Delta/Iceberg table layouts for
+              large data assets by mapping partitioning to data
+              grain, aligning clustering to relationship access
+              patterns, and maintaining balanced file sizes
+              through compaction.
       - id: PRO-S10-O2
+        to: "2026-10-09"
+        retired_note: >-
+          Folded into PRO-S10-O1 (table layouts) and PRO-S6-O2
+          (choosing Liquid Clustering).
         text: >-
           Simplify data layout decisions and optimize query performance using
           Liquid Clustering.
       - id: PRO-S10-O3
+        to: "2026-10-09"
+        retired_note: >-
+          Moved to Cost & Performance Optimization as PRO-S6-O7.
         text: >-
           Identify the benefits of using Liquid Clustering over partitioning and
           ZORDER.
       - id: PRO-S10-O4
-        text: >-
-          Design dimensional models for analytical workloads, ensuring efficient
-          querying and aggregation.
+        versions:
+          - from: "2026-07-03"
+            to: "2026-10-09"
+            text: >-
+              Design dimensional models for analytical workloads,
+              ensuring efficient querying and aggregation.
+          - from: "2026-10-09"
+            text: >-
+              Design dimensional models for analytical workloads,
+              leveraging Materialized Views for pre-computed
+              aggregation and Unity Catalog Metric Views for
+              governed, reusable metric definitions, to ensure
+              efficient querying and aggregation.

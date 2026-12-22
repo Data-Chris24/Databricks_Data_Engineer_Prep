@@ -208,3 +208,46 @@ def test_latest_snapshot_matches_the_top_level():
         assert latest["guide"] == e["guide"]
         assert latest["items"] == e["items"]
         assert latest["sections"] == e["sections"]
+
+
+# The same cases run against markdownForGuide in app/shared/guides.test.ts.
+JULY, OCT = "2026-07-03", "2026-10-09"
+FENCE_CASES = [
+    ("no fences", JULY, "no fences"),
+    ("a<!-- guide: to=2026-10-09 -->old<!-- /guide -->b", JULY, "aoldb"),
+    ("a<!-- guide: to=2026-10-09 -->old<!-- /guide -->b", OCT, "ab"),
+    ("a<!-- guide: from=2026-10-09 -->new<!-- /guide -->b", JULY, "ab"),
+    ("a<!-- guide: from=2026-10-09 -->new<!-- /guide -->b", OCT, "anewb"),
+    ("<!-- guide: from=2026-07-03 to=2026-10-09 -->x<!-- /guide -->y", JULY, "xy"),
+    ("<!-- guide: from=2026-07-03 to=2026-10-09 -->x<!-- /guide -->y", OCT, "y"),
+    (
+        "1<!-- guide: to=2026-10-09 -->A<!-- /guide -->2<!-- guide: from=2026-10-09 -->B<!-- /guide -->3",
+        OCT,
+        "12B3",
+    ),
+]
+
+
+@pytest.mark.parametrize("markdown, guide, expected", FENCE_CASES)
+def test_filter_guide(markdown, guide, expected):
+    assert bac.filter_guide(markdown, guide) == expected
+
+
+def test_toc_per_guide_only_for_fenced_notes():
+    plain = "## One\n\n## Two\n"
+    assert bac.tocs_by_guide(plain, [JULY, OCT]) is None
+    fenced = "## One\n<!-- guide: to=2026-10-09 -->\n## Old\n<!-- /guide -->\n## One\n"
+    tocs = bac.tocs_by_guide(fenced, [JULY, OCT])
+    assert [e["anchor"] for e in tocs[JULY]] == ["one", "old", "one-1"]
+    assert [e["anchor"] for e in tocs[OCT]] == ["one", "one-1"]
+
+
+def test_multi_unit_section_splits_its_weight(demo):
+    # In the demo's second guide, D-S1 has 2 live objectives and D-S2 has 2.
+    new = load_exam("demo")
+    assert [(s.id, s.part, s.weighting_pct, s.guide_weighting_pct) for s in new.sections] == [
+        ("D-S1", 1, 50.0, 100),
+        ("D-S2", 2, 50.0, 100),
+    ]
+    old = load_exam("demo", "2026-01-01")
+    assert all(s.part is None for s in old.sections)

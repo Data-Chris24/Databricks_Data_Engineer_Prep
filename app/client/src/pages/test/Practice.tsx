@@ -60,7 +60,10 @@ export function Practice() {
   const [answered, setAnswered] = useState(0);
   const [onBreak, setOnBreak] = useState(false);
 
-  const pool = useMemo(() => questionsFor(examId, sectionFilter ?? undefined), [examId, sectionFilter]);
+  const pool = useMemo(
+    () => questionsFor(examId, sectionFilter ?? undefined, exam.guide),
+    [examId, sectionFilter, exam.guide],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -141,7 +144,7 @@ export function Practice() {
   const stats = useMemo(() => {
     const out: Record<string, RailSection> = {};
     for (const s of exam.sections) {
-      const qs = questionsFor(examId, s.id);
+      const qs = questionsFor(examId, s.id, exam.guide);
       let right = 0;
       let total = 0;
       let seen = 0;

@@ -4,7 +4,9 @@ import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider, useLocation
 import { isExamId } from '../../shared/content';
 import { DatabaseWaking } from './components/DatabaseWaking';
 import { ExamSwitch } from './components/ExamSwitch';
+import { GuideSwitch } from './components/GuideSwitch';
 import { Icon } from './components/Icon';
+import { guideLabel } from '../../shared/guides';
 import { useExam } from './lib/exam';
 import { useStore } from './lib/store';
 import { Home } from './pages/Home';
@@ -14,11 +16,12 @@ import { Score } from './pages/test/Score';
 import { TestingHome } from './pages/test/TestingHome';
 import { TestRun } from './pages/test/TestRun';
 import { TestSetup } from './pages/test/TestSetup';
+import { GuideCompare } from './pages/train/GuideCompare';
 import { SectionPage } from './pages/train/SectionPage';
 import { TrainingHome } from './pages/train/TrainingHome';
 
 function Shell() {
-  const { examId, setExamId } = useExam();
+  const { examId, exam, latest, isLatest, setExamId, setGuide } = useExam();
   const params = useParams();
   const location = useLocation();
   const store = useStore();
@@ -52,8 +55,20 @@ function Shell() {
             <NavLink to={`/test/${examId}`}>Test</NavLink>
           </nav>
         </div>
-        <ExamSwitch />
+        <div className="header-group">
+          <GuideSwitch />
+          <ExamSwitch />
+        </div>
       </header>
+      {!isLatest && (
+        <div className="guide-banner" role="status">
+          You are studying the {exam.short} exam as its {guideLabel(exam.guide)} guide described it. The current exam
+          follows the {guideLabel(latest.guide)} guide.{' '}
+          <button type="button" onClick={() => setGuide(null)}>
+            Switch to {guideLabel(latest.guide)}
+          </button>
+        </div>
+      )}
       <Outlet />
     </>
   );
@@ -65,6 +80,7 @@ const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: '/train/:exam', element: <TrainingHome /> },
+      { path: '/train/:exam/guides', element: <GuideCompare /> },
       { path: '/train/:exam/:sectionId', element: <SectionPage /> },
       { path: '/test/:exam', element: <TestingHome /> },
       { path: '/test/:exam/practice', element: <Practice /> },

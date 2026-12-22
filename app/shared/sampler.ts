@@ -6,7 +6,9 @@
  * question *families* - a question and its concise variants count as one - so
  * a test never shows both a question and its rewrite. Never-seen families come
  * first; ties break randomly so two tests differ. Sections that cannot fill
- * their quota borrow from the rest of the bank.
+ * their quota borrow from the rest of the bank. Pass the exam as the guide
+ * version being tested (shared/guides.ts examAsOf): its sections, weights and
+ * item count are that version's, and so is the question pool.
  */
 
 import type { Exam, Question } from './types';
@@ -70,7 +72,8 @@ export interface SampleInput {
 
 export function sampleTest({ exam, bank, seen, rng = Math.random, items }: SampleInput): string[] {
   const count = items ?? exam.items;
-  const pool = bank.filter((q) => q.exam === exam.id);
+  // Only the questions of the guide version this exam is shown as (examAsOf).
+  const pool = bank.filter((q) => q.exam === exam.id && q.guides.includes(exam.guide));
 
   const byFamily = new Map<string, Family>();
   for (const q of pool) {

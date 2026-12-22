@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { sectionCode } from '../../../../shared/guides';
 import { completedIn, type FlowSection, type LessonDestination, lessonDestination } from '../../../../shared/lessonFlow';
 import { useExam } from '../../lib/exam';
 import { useStore } from '../../lib/store';
@@ -21,7 +22,7 @@ export function PracticeBreak({ sectionId, answered, onContinue }: { sectionId: 
 
   useEffect(() => {
     let alive = true;
-    const sections: FlowSection[] = exam.sections.map((s) => ({ id: s.id, number: s.number, title: s.title }));
+    const sections: FlowSection[] = exam.sections.map((s) => ({ id: s.id, number: s.number, part: s.part, title: s.title }));
     store
       .training(examId)
       .then((t) => {
@@ -55,14 +56,14 @@ export function PracticeBreak({ sectionId, answered, onContinue }: { sectionId: 
         ? 'Every section is complete · back to Learn'
         : 'Back to Learn'
       : dest.why === 'next'
-        ? `On to S${dest.section.number} · ${dest.section.title}`
-        : `Back to S${dest.section.number} · ${dest.section.title}`
+        ? `On to ${sectionCode({ number: dest.section.number, part: dest.section.part ?? null })} · ${dest.section.title}`
+        : `Back to ${sectionCode({ number: dest.section.number, part: dest.section.part ?? null })} · ${dest.section.title}`
     : 'Back to the lesson';
 
   return (
     <div className="modal-back" role="dialog" aria-modal="true" aria-labelledby="break-title">
       <div className="modal">
-        <div className="kicker">Practice · {current ? `S${current.number}` : exam.short}</div>
+        <div className="kicker">Practice · {current ? sectionCode(current) : exam.short}</div>
         <h2 id="break-title">
           {answered} questions done. Keep going?
         </h2>

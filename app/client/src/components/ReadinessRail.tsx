@@ -1,3 +1,4 @@
+import { sectionCode, weightLabel } from '../../../shared/guides';
 import type { Exam } from '../../../shared/types';
 
 export interface RailSection {
@@ -36,13 +37,13 @@ export function ReadinessRail({
               className="bar"
               style={{ flex: s.weight }}
               aria-pressed={selected === s.id}
-              title={`${s.title} — ${s.weight}% of the exam, ${a.total} questions`}
+              title={`${s.title} — ${weightLabel(s)}, ${a.total} questions`}
               onClick={() => onSelect(selected === s.id ? null : s.id)}
             >
               <div className="fill" style={{ height: `${h}%` }} />
               <span className="tag">
-                <span className="code">S{s.number}</span>
-                <span className="pct">{s.weight}%</span>
+                <span className="code">{sectionCode(s)}</span>
+                <span className="pct">{Math.round(s.weight)}%</span>
               </span>
             </button>
           );

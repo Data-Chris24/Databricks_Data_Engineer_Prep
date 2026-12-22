@@ -1,0 +1,400 @@
+# Sample questions published by Databricks in the official Data Engineer
+# Professional exam guide (version October 9, 2026).
+#
+# Reproduced with attribution - Databricks publishes them to illustrate the
+# objectives. Each states the objective it illustrates; the mapping below
+# follows that statement. Explanations and distractor rationales are written
+# for this repo.
+meta:
+  source: >-
+    Databricks Certified Data Engineer Professional Exam Guide, version October
+    9, 2026 - "Sample Questions" section. See docs/exam-guides/SOURCES.md.
+  note: >-
+    Databricks says these align with the October 2026 outline.
+
+questions:
+  - id: PRO-S1-Q033
+    objective_ids: [PRO-S1-O6]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 1.
+    tags: [streaming-table, materialized-view, late-data, aggregation]
+    stem: >-
+      A gold-layer object in a Lakeflow Pipeline aggregates daily order totals from
+      a bronze source. Downstream BI dashboards read it on a schedule, and the
+      aggregate must always reflect the full history, including late-arriving
+      updates to prior days, not just newly appended rows. Which object should the
+      engineer define?
+    options:
+      A: >-
+        A streaming table, because it processes each source row exactly once and is
+        the lowest-cost option for any aggregation.
+      B: >-
+        A temporary view, because it always reflects the latest data at query time
+        at no storage cost.
+      C: >-
+        A materialized view, because it incrementally maintains the full aggregate
+        result, can be refreshed on a schedule, and reflects late-arriving changes.
+      D: >-
+        A streaming table with a foreachBatch merge, because materialized views
+        cannot perform aggregations.
+    correct: C
+    explanation: >-
+      The requirement is a result that is always correct over the whole history,
+      including changes to rows that were already counted. That is what a
+      materialized view guarantees: each refresh brings the stored result up to
+      date with its source, incrementally where it can, recomputing where it must.
+      A streaming table reads each appended row once and never revisits it, so an
+      update to yesterday's order is not reflected in yesterday's total.
+    distractor_rationale:
+      A: >-
+        Exactly-once processing of appended rows is the problem here, not the
+        solution: a late update to an earlier day is never re-aggregated.
+      B: >-
+        A temporary view in a pipeline is internal to that pipeline and is not
+        published to the catalog, so dashboards cannot read it - and a view stores
+        nothing, so the aggregate would be recomputed on every read anyway.
+      D: >-
+        Materialized views aggregate perfectly well. Hand-writing a merge in
+        foreachBatch rebuilds, with more code and more ways to fail, what a
+        materialized view already does.
+
+  - id: PRO-S1-Q034
+    objective_ids: [PRO-S1-O12]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 2.
+    tags: [structured-streaming, watermark, checkpoint, state, exactly-once]
+    stem: >-
+      A Structured Streaming query performs an event-time windowed aggregation. It
+      must bound state growth caused by very late events, and it must resume after
+      a driver failure without double-counting results. Which configuration meets
+      both requirements?
+    options:
+      A: >-
+        Set a watermark on the event-time column and rely on the query's checkpoint
+        to restore offsets and state on restart.
+      B: >-
+        Use complete output mode with no watermark to retain all state for
+        correctness.
+      C: >-
+        Increase spark.sql.shuffle.partitions and disable checkpointing to speed up
+        recovery.
+      D: >-
+        Wrap the aggregation in a foreachBatch and manually commit source offsets to
+        a Delta table.
+    correct: A
+    explanation: >-
+      Two requirements, two mechanisms. The watermark tells the engine how late an
+      event may arrive; once the watermark passes a window, that window's state is
+      finalised and dropped, which bounds state. The checkpoint records source
+      offsets and the state store together, so after a failure the query resumes
+      from exactly where it committed - no batch is counted twice.
+    distractor_rationale:
+      B: >-
+        Without a watermark, state for every window is kept forever, which is the
+        unbounded growth the question asks to prevent.
+      C: >-
+        Without a checkpoint there is nothing to restore on restart, so offsets and
+        state are lost. Shuffle partitions affect parallelism, not recovery.
+      D: >-
+        Hand-committing offsets re-implements what the checkpoint already does, and
+        it does nothing to bound the aggregation's state.
+
+  - id: PRO-S2-Q007
+    objective_ids: [PRO-S2-O4]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 3.
+    tags: [lakeflow-connect, cdc, postgresql, ingestion]
+    stem: >-
+      A data engineer must continuously replicate insert, update, and delete change
+      events from an operational PostgreSQL database into the lakehouse with
+      minimal custom code. Which approach fits the requirement?
+    options:
+      A: >-
+        Schedule a nightly JDBC full-table read and overwrite the target table each
+        night.
+      B: >-
+        Configure a Lakeflow Connect managed connector for PostgreSQL to ingest
+        change data capture into the lakehouse.
+      C: >-
+        Export the database to CSV in cloud storage and ingest the files with Auto
+        Loader.
+      D: >-
+        Use OpenSharing to share the PostgreSQL tables directly with the lakehouse.
+    correct: B
+    explanation: >-
+      "Continuously", "deletes" and "minimal custom code" together point at a
+      managed CDC connector. Lakeflow Connect's database connectors read the
+      source's change log, so inserts, updates and deletes arrive as changes and
+      are applied to the target without the engineer writing the capture logic.
+    distractor_rationale:
+      A: >-
+        A nightly full reload is neither continuous nor change-based: it rereads
+        everything and is a day stale between runs.
+      C: >-
+        A CSV export is a snapshot. Deleted rows simply vanish from it, so Auto
+        Loader never sees a delete to apply.
+      D: >-
+        OpenSharing shares data that is already in Unity Catalog; it cannot read
+        from an operational PostgreSQL database.
+
+  - id: PRO-S3-Q007
+    objective_ids: [PRO-S3-O3]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 4.
+    tags: [variant, parse_json, variant_get, semi-structured]
+    stem: >-
+      A bronze table stores raw JSON payloads of varying shape in a single string
+      column. The engineer wants efficient storage and fast field extraction
+      without pre-declaring a fixed schema. What should they do?
+    options:
+      A: >-
+        Parse the payloads into a VARIANT column with parse_json and extract fields
+        using variant_get and colon-path access.
+      B: Explode the JSON into one row per key using a fixed STRUCT schema.
+      C: >-
+        Keep the payloads as STRING and use regexp_extract for each field at query
+        time.
+      D: >-
+        Convert the JSON to Parquet with a strict, fixed schema before ingestion.
+    correct: A
+    explanation: >-
+      VARIANT exists for exactly this: semi-structured data whose shape varies. It
+      stores the parsed value in a binary encoding, so reading one field does not
+      reparse the whole document, and it needs no schema declared up front.
+      parse_json converts the string; variant_get or a colon path such as
+      payload:order.id extracts fields.
+    distractor_rationale:
+      B: >-
+        A fixed STRUCT schema is the thing the engineer wants to avoid; payloads of
+        varying shape either fail to fit or lose fields.
+      C: >-
+        Regular expressions over a string reparse every payload on every query, and
+        they break on nesting and escaping - slow and fragile.
+      D: >-
+        A strict schema before ingestion again requires knowing the shape in
+        advance, and rejects or drops whatever does not match.
+
+  - id: PRO-S5-Q019
+    objective_ids: [PRO-S5-O1]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 5.
+    tags: [system-tables, billing, cost-attribution]
+    stem: >-
+      A data engineer's team must attribute last month's DBU spend to specific jobs
+      and SQL warehouses and identify the most expensive workloads, using governed
+      data already available in Unity Catalog. Which source should they query?
+    options:
+      A: The Spark UI event timeline for each cluster.
+      B: Per-cluster driver logs downloaded from the workspace.
+      C: >-
+        The system.billing.usage table joined with the compute and pricing system
+        tables in Unity Catalog.
+      D: The account console billing PDF export.
+    correct: C
+    explanation: >-
+      system.billing.usage records DBU consumption with usage_metadata that names
+      the job, warehouse or pipeline that incurred it. Joining it to
+      system.billing.list_prices turns DBUs into cost, and the compute tables add
+      names and configuration. It is a governed Unity Catalog table, so the
+      attribution is a SQL query rather than a manual exercise.
+    distractor_rationale:
+      A: >-
+        The Spark UI shows how one application ran, not what it cost, and SQL
+        warehouses and serverless jobs do not expose it per cluster.
+      B: >-
+        Driver logs describe execution. They hold no billing data and are not
+        queryable across the workspace.
+      D: >-
+        A PDF export is neither queryable nor broken down by job and warehouse, and
+        it is not a Unity Catalog table.
+
+  - id: PRO-S6-Q017
+    objective_ids: [PRO-S6-O2]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 6.
+    tags: [deletion-vectors, merge, write-amplification]
+    stem: >-
+      A data engineer finds that a large Delta table receives frequent small MERGE
+      operations that update and delete individual rows. The team wants to avoid
+      rewriting entire data files on every change while keeping reads fast. Which
+      technique addresses the write amplification?
+    options:
+      A: Partition the table by its primary key.
+      B: >-
+        Enable deletion vectors so updates and deletes are marked at the row level
+        without immediately rewriting whole files.
+      C: Run VACUUM with zero-hour retention after every MERGE.
+      D: Disable predictive optimization to prevent background file rewrites.
+    correct: B
+    explanation: >-
+      Without deletion vectors, changing one row means rewriting the whole data
+      file that holds it. With them, a MERGE writes a small vector marking the old
+      row as removed (plus the new version of an updated row), and readers skip the
+      marked rows. Files are rewritten later, in bulk, by OPTIMIZE or predictive
+      optimization.
+    distractor_rationale:
+      A: >-
+        Partitioning by a primary key creates one tiny partition per key - the
+        small-files problem at its worst - and a changed row still rewrites its file.
+      C: >-
+        VACUUM deletes files that are no longer referenced; it does not change how
+        much a MERGE rewrites. Zero-hour retention also breaks time travel and
+        concurrent readers.
+      D: >-
+        Predictive optimization is what compacts the table afterwards; turning it
+        off makes reads slower without making MERGE write less.
+
+  - id: PRO-S7-Q016
+    objective_ids: [PRO-S7-O2]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 7.
+    tags: [abac, governed-tags, column-mask, pii]
+    stem: >-
+      A data engineer is working for an organisation with hundreds of tables
+      containing PII and wants a single, centrally managed rule to mask any column
+      tagged 'pii' across all current and future tables, without altering each
+      table individually. What should they implement?
+    options:
+      A: Run a per-table ALTER COLUMN SET MASK statement on every existing table.
+      B: Attach a row filter function to each schema.
+      C: Create dynamic views that duplicate every base table with masking logic.
+      D: >-
+        Define an ABAC policy that applies a column mask to any column carrying the
+        governed 'pii' tag.
+    correct: D
+    explanation: >-
+      An attribute-based access control policy is defined once, at catalog or
+      schema level, and matches columns by their governed tag. Any column tagged
+      'pii' - in a table that exists today or one created next year - is masked by
+      the same policy, with no per-table change.
+    distractor_rationale:
+      A: >-
+        Per-table masks work, but they are hundreds of statements, and every new
+        table needs another: the opposite of a single central rule.
+      B: >-
+        A row filter hides rows, not column values, and filters attach to tables,
+        not schemas.
+      C: >-
+        Dynamic views double the object count, leave the base tables readable
+        unless separately locked down, and must be written for each new table.
+
+  - id: PRO-S8-Q008
+    objective_ids: [PRO-S8-O2]
+    difficulty: recall
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 8.
+    tags: [unity-catalog, privilege-inheritance, grants]
+    stem: >-
+      A data engineer grants SELECT on a catalog to the analysts group. New schemas
+      and tables are later created in that catalog. Assuming no conflicting grants,
+      what access do the analysts have to the new tables?
+    options:
+      A: >-
+        They can SELECT the new tables, because a privilege granted at the catalog
+        level is inherited by the schemas and objects within it, including ones
+        created later.
+      B: They have no access until SELECT is granted again on each new table.
+      C: They can SELECT only the tables that existed at the time of the grant.
+      D: They automatically gain ownership of the new tables.
+    correct: A
+    explanation: >-
+      Unity Catalog privileges flow down the hierarchy: a grant on a catalog
+      applies to every schema and table in it, now and later, because inheritance
+      is evaluated when the object is accessed, not copied at grant time. (To
+      actually query, the group also needs USE CATALOG and USE SCHEMA - the
+      question's "no conflicting grants" sets that aside.)
+    distractor_rationale:
+      B: >-
+        That is how a model without inheritance behaves. Unity Catalog's
+        inheritance is what makes catalog-level grants useful.
+      C: >-
+        Inheritance is not a snapshot taken at grant time; objects created after
+        the grant are covered too.
+      D: >-
+        SELECT grants reading, nothing more. Ownership goes to whoever creates the
+        object, unless it is transferred.
+
+  - id: PRO-S9-Q016
+    objective_ids: [PRO-S9-O4]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 9.
+    tags: [declarative-automation-bundles, targets, ci-cd]
+    stem: >-
+      A data engineer wants the same job and pipeline definitions deployed
+      identically to dev, staging, and prod from source control, with
+      environment-specific overrides and CI/CD. Which approach meets the
+      requirement?
+    options:
+      A: >-
+        Manually recreate the jobs in each workspace UI, then export and import
+        JSON.
+      B: >-
+        Define the resources in a databricks.yml bundle with per-target overrides
+        and deploy with `databricks bundle deploy -t <target>`.
+      C: Copy notebooks between workspaces using only the workspace import CLI.
+      D: >-
+        Use a single shared workspace for all environments to avoid configuration
+        drift.
+    correct: B
+    explanation: >-
+      A bundle declares jobs, pipelines and their code once, in source control.
+      Targets in databricks.yml hold what differs per environment - workspace,
+      catalog, schedule, permissions - and `databricks bundle deploy -t <target>`
+      deploys the same definitions with that target's overrides, which is exactly
+      what a CI/CD pipeline calls.
+    distractor_rationale:
+      A: >-
+        Hand-built jobs drift between environments, and nothing in source control
+        is the definition.
+      C: >-
+        Importing notebooks moves code only; the jobs and pipelines that run it are
+        not deployed at all.
+      D: >-
+        One shared workspace removes the separation dev, staging and prod exist
+        for, rather than deploying to them identically.
+
+  - id: PRO-S10-Q014
+    objective_ids: [PRO-S10-O4]
+    difficulty: application
+    provenance: official-sample
+    source_note: Official Professional exam guide (October 2026), sample question 10.
+    tags: [metric-views, materialized-view, dimensional-model, semantic-layer]
+    stem: >-
+      A data engineering team computes "net revenue" with slightly different SQL in
+      each of its dashboards, producing inconsistent numbers across reports. The
+      same dashboards are also slow, because each one recomputes large joins and
+      aggregations at query time. The team needs one authoritative definition of
+      the metric and pre-aggregated results that the dashboards can read directly.
+      Which implementation should the engineer choose?
+    options:
+      A: Add a comment on each dashboard describing how to compute net revenue.
+      B: Grant every analyst edit access to a shared SQL snippet file.
+      C: >-
+        Define net revenue once in a Unity Catalog metric view for a governed,
+        reusable definition, and use materialized views for the pre-computed
+        aggregates the dashboards read.
+      D: Store the metric as a Python UDF copied into each notebook.
+    correct: C
+    explanation: >-
+      Two problems, two objects. A metric view defines the measure once, governed
+      in Unity Catalog, so every dashboard that asks for net revenue gets the same
+      SQL behind it. Materialized views store the heavy joins and aggregations, so
+      dashboards read a precomputed result instead of rebuilding it per query.
+    distractor_rationale:
+      A: >-
+        A comment documents the intent but enforces nothing; each dashboard keeps
+        its own SQL, and nothing gets faster.
+      B: >-
+        A shared snippet is still copied into each dashboard, where it drifts, and
+        edit access for everyone is the opposite of governance.
+      D: >-
+        A UDF copied into each notebook diverges the same way the SQL did, and it
+        is not available to dashboards at all.
